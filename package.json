@@ -1,0 +1,15 @@
+{
+  "name": "workout-app",
+  "version": "1.0.0",
+  "description": "Workout Tracking App",
+  "main": "index.js",
+  "scripts": {
+    "test": "test"
+  },
+  "author": "Moji",
+  "license": "ISC",
+  "dependencies": {
+    "ts-node": "^10.9.2",
+    "tsc": "^2.0.4"
+  }
+}
