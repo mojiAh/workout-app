@@ -1,7 +1,6 @@
 import { addSet, Exercise, SetEntry, updateExercise, findExerciseById } from "../domain/exercise";
 import { Workout, WorkoutRepo } from "../domain/workout";
-import { bind, bindAsync } from "../common/bind";
-import { Ok, Err, AsyncResult, Result } from "../common/result";
+import { Ok, AsyncResult } from "../common/result";
 
 const updateWorkout = (
     exercise: Exercise,
@@ -11,25 +10,26 @@ const updateWorkout = (
     const updatedExercise = addSet(exercise, set);
     return updateExercise(workout, updatedExercise);
 }
-export const logSet = (
+export const logSet = async (
     workoutId: string,
     exerciseId: string,
     set: SetEntry,
     repo: WorkoutRepo
-): AsyncResult<Workout, string> =>
-    bindAsync(
-        repo.load(workoutId),
-        (workout) => {
-            const updatedWorkout = bind(
-                findExerciseById(workout, exerciseId),
-                (exercise: Exercise) => Ok(updateWorkout(exercise, set, workout))
-            );
+): AsyncResult<Workout, string> => {
+    const workoutResult = await repo.load(workoutId);
+    if (workoutResult.kind === "err") return workoutResult;
 
-            if (updatedWorkout.kind === "err") return Promise.resolve(Err(updatedWorkout.error))
+    const exerciseResult = findExerciseById(workoutResult.value, exerciseId);
+    if (exerciseResult.kind === "err") return exerciseResult;
 
-            return bindAsync(
-                repo.save(updatedWorkout.value),
-                () => Promise.resolve(Ok(updatedWorkout.value))
-            )
-        }
+    const updatedWorkout = updateWorkout(
+        exerciseResult.value,
+        set,
+        workoutResult.value
     );
+
+    const saveResult = await repo.save(updatedWorkout);
+    if (saveResult.kind === "err") return saveResult;
+
+    return Ok(updatedWorkout);
+};
