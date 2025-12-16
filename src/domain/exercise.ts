@@ -1,3 +1,4 @@
+import { Err, Ok, Result } from "../common/result";
 import { Workout } from "./workout";
 export type SetEntry = {
     weight: number;
@@ -38,3 +39,8 @@ export const updateExercise = (workout: Workout, exercise: Exercise): Workout =>
     }
 };
 
+export const findExerciseById = (workout: Workout, exerciseId: string): Result<Exercise, string> => {
+    const exercise = workout.exercises.find(e => e.id === exerciseId);
+    if (!exercise) return Err("no exercise found");
+    return Ok(exercise);
+}
