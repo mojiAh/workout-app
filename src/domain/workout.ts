@@ -7,12 +7,12 @@ export type Workout = {
     exercises: Exercise[];
 }
 
-interface WorkoutRepo {
+export interface WorkoutRepo {
     load(id: string): AsyncResult<Workout, string>
     save(workout: Workout): AsyncResult<void, string>
 }
 
-class InMemoryWorkoutRepo {
+class InMemoryWorkoutRepo implements WorkoutRepo {
     private workouts = new Map<string, Workout>();
 
     load(id: string): AsyncResult<Workout, string> {
